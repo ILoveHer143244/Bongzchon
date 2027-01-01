@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Big number with a label, two per row on a phone.
+/// A small label with an icon above one big number.
+/// Put tiles in a [StatGrid] so they line up two per row.
 class StatTile extends StatelessWidget {
   const StatTile({
     super.key,
@@ -22,44 +23,90 @@ class StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bg = highlight
-        ? theme.colorScheme.errorContainer
-        : theme.colorScheme.secondaryContainer;
-    final fg = highlight
-        ? theme.colorScheme.onErrorContainer
-        : theme.colorScheme.onSecondaryContainer;
-    // Two per row: screen width minus list padding (24) and the gap (8).
-    final width = (MediaQuery.sizeOf(context).width - 24 - 8) / 2;
+    final scheme = theme.colorScheme;
+    final bg = highlight ? scheme.errorContainer : scheme.surfaceContainerHigh;
+    final fg = highlight ? scheme.onErrorContainer : scheme.onSurface;
+    final muted = highlight ? scheme.onErrorContainer : scheme.onSurfaceVariant;
 
-    return SizedBox(
-      width: width,
-      child: Card(
-        color: bg,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, color: fg),
-                const SizedBox(height: 8),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800, color: fg),
+    return Card(
+      color: bg,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, size: 16, color: muted),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: muted,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              const SizedBox(height: 12),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: fg,
                   ),
                 ),
-                Text(label,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: fg)),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
+  }
+}
+
+/// Lays out [StatTile]s two per row; tiles in a row share the same height.
+class StatGrid extends StatelessWidget {
+  const StatGrid({super.key, required this.children, this.gap = 12});
+
+  final List<Widget> children;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i += 2) {
+      if (i > 0) rows.add(SizedBox(height: gap));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: children[i]),
+              SizedBox(width: gap),
+              Expanded(
+                child: i + 1 < children.length
+                    ? children[i + 1]
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(children: rows);
   }
 }

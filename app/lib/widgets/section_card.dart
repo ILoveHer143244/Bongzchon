@@ -33,8 +33,9 @@ class SectionCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 ?trailing,
@@ -61,15 +62,26 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+      padding: const EdgeInsets.fromLTRB(0, 24, 0, 8),
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              count == null ? title : '$title ($count)',
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: title),
+                  if (count != null)
+                    TextSpan(
+                      text: '  $count',
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                ],
+              ),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -97,9 +109,8 @@ class InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(
-          fontWeight: bold ? FontWeight.w800 : null,
-        );
+    final style = Theme.of(context).textTheme.bodyLarge
+        ?.copyWith(fontWeight: bold ? FontWeight.w800 : null);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
